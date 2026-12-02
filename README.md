@@ -1,88 +1,100 @@
-# Silverstripe CMS supported module skeleton
+# friendlyteam-helper
 
-A useful skeleton to more easily create a [Silverstripe CMS Module](https://docs.silverstripe.org/en/developer_guides/extending/modules/) that conform to the
-[Module Standard](https://docs.silverstripe.org/en/developer_guides/extending/modules/#module-standard).
+"Sign in with FriendlyTeam" for Silverstripe 6 sites. An OpenID Connect client for
+FriendlyTeam (friendlymembers) that either adds a login option next to the existing
+ones (email and password, Silvergate, Google, …) or replaces the login.
 
-This README contains descriptions of the parts of this module base you should customise to meet you own module needs.
-For example, the module name in the H1 above should be you own module name, and the description text you are reading now
-is where you should provide a good short explanation of what your module does.
+It only talks to the provider's public OIDC endpoints (discovery, authorize, token,
+JWKS); nothing of the provider's code or database is used, so it also works for
+sites that are not part of the Friendly family.
 
-Where possible we have included default text that can be included as is into your module and indicated in
-other places where you need to customise it
-
-Below is a template of the sections of your `README.md` you should ideally include to met the Module Standard
-and help others make use of your modules.
-
-## Steps to prepare this module for your own use
-
-Ensure you read the
-['publishing a module'](https://docs.silverstripe.org/en/developer_guides/extending/how_tos/publish_a_module/) guide
-and update your module's `composer.json` to designate your code as a Silversripe CMS module.
-
-- Clone this repository into a folder
-- Add your name/organisation to `LICENSE.md`
-- Update this README with information about your module. Ensure sections that aren't relevant are deleted and
-placeholders are edited where relevant
-- Review the README files in the various provided directories. You should ultimately delete these README files when you have added your code
-- Update the module's `composer.json` with your requirements and package name
-- Update (or remove) `package.json` with your requirements and package name. Run `yarn install` (or remove `yarn.lock`) to
-ensure dependencies resolve correctly
-- Clear the git history by running `rm -rf .git && git init`
-- Add and push to a VCS repository
-- Either [publish](https://getcomposer.org/doc/02-libraries.md#publishing-to-packagist) the module on packagist.org, or add a [custom repository](https://getcomposer.org/doc/02-libraries.md#publishing-to-a-vcs) to your main `composer.json`
-- Require the module in your main `composer.json`
-- If you need to build your css or js and are using components, injector, scss variables, etc from `silverstripe/admin`:
-  - Ensure that `silverstripe/admin` is installed with `composer install --prefer-source` instead of the default `--prefer-dist` (you can use `composer reinstall silverstripe/admin --prefer-source` if you already installed it)
-  - If you are relying on additional dependencies from `silverstripe/admin` instead of adding them as dependencies in your `package.json` file, you need to install third party dependencies in `silverstripe/admin` by running `yarn install` in the `vendor/silverstripe/admin/` directory.
-- Start developing your module!
-
-## License
-
-See [License](LICENSE.md)
-
-This module template defaults to using the "BSD-3-Clause" license. The BSD-3 license is one of the most
-permissive open-source license and is used by most Silverstripe CMS module.
-
-To publish your module under a different license:
-
-- update the [`license.md`](LICENSE.md) file
-- update the `license' key in your [`composer.json`](composer.json).
-
-You can use [choosealicense.com](https://choosealicense.com) to help you pick a suitable license for your project.
-
-You do not need to keep this section in your README file - the `LICENSE.md` file is sufficient.
-
-## Installation
-
-Replace `silverstripe-module/skeleton` in the command below with the composer name of your module.
+## Install
 
 ```sh
-composer require silverstripe-module/skeleton
+composer require atwx/friendlyteam-helper
+vendor/bin/sake db:build --flush   # adds Member.FriendlyTeamSubject
 ```
 
-**Note:** When you have completed your module, submit it to Packagist or add it as a VCS repository to your
-project's composer.json, pointing to the private repository URL.
+(Until it is on Packagist, add the VCS repository `https://github.com/atwx/friendlyteam-helper.git`.)
 
-## Documentation
+## Configure
 
-- [Documentation readme](docs/en/README.md)
+Register the site in FriendlyTeam as a client (redirect URI
+`https://<site>/friendlyteam/callback`, App-URL = the site's address), grant the people access, then set:
 
-Add links into your `docs/<language>` folder here unless your module only requires minimal documentation
-in that case, add here and remove the docs folder. You might use this as a quick table of content if you
-mhave multiple documentation pages.
+```dotenv
+FRIENDLYMEMBERS_ISSUER="https://friendlyteam.atw.cx"
+FRIENDLYMEMBERS_CLIENT_ID="my-site"
+FRIENDLYMEMBERS_CLIENT_SECRET="…"
+# optional
+FRIENDLYMEMBERS_REDIRECT_URI="https://my-site.example/friendlyteam/callback"   # default: <site>/friendlyteam/callback
+FRIENDLYMEMBERS_SCOPES="openid profile email"
+FRIENDLYMEMBERS_TENANT_ID="1"   # only for a site without tenants of its own
+```
 
-## Example configuration
+Without the three required variables the option is not offered at all. The issuer must be
+HTTPS (plain HTTP only for `localhost` / `*.ddev.site`).
 
-If your module makes use of the config API in Silverstripe CMS it's a good idea to provide an example config
-here that will get the module working out of the box and expose the user to the possible configuration options.
-Though note that in many cases simply linking to the documentation is enough.
+## Tenants
 
-Provide a syntax-highlighted code examples where possible.
+FriendlyTeam checks every sign-in for a FriendlyTeam tenant. Two ways to name it:
+
+- **Site without tenants:** set `FRIENDLYMEMBERS_TENANT_ID` (the numeric ID of the FriendlyTeam tenant).
+- **Site with tenants of its own** (e.g. one organisation per subdomain): implement
+  `Atwx\FriendlyTeam\Tenancy\AppTenants` and register it.
+  `currentKey()` returns the key of the site's tenant for this sign-in, `tenants()` lists all of them.
 
 ```yaml
-Page:
-  config_option: true
-  another_config:
-    - item1
-    - item2
+SilverStripe\Core\Injector\Injector:
+  Atwx\FriendlyTeam\Tenancy\AppTenants:
+    class: App\Security\MyAppTenants
+```
+
+The sign-in then carries `app_tenant=<key>`; FriendlyTeam finds the tenant it is assigned to. Platform
+administrators assign them in FriendlyTeam (*Mandanten → FriendlyApp-Mandanten*); the list there
+is fetched live from the site at `/friendlyteam/tenants`. FriendlyTeam asks with a token it signs
+itself (short-lived, single-use, for this client only), which the helper checks against FriendlyTeam's
+JWKS, so there is no second secret. Every site tenant belongs to exactly one FriendlyTeam tenant;
+a FriendlyTeam tenant can have several.
+
+## Add or replace
+
+*Add* is the default: a "Sign in with FriendlyTeam" button on the Silverstripe login page.
+
+*Replace* (not yet tested): drop the other authenticators from the project config so only this
+one remains, and keep an emergency way in (a local admin) before you rely on it.
+
+## Behaviour
+
+- Authorization Code with PKCE (`S256`), one-time `state` and `nonce` in the session
+  (valid 10 minutes), `RS256` ID tokens only, checked against the provider's JWKS (cached,
+  one refresh on an unknown `kid`) for signature, `iss`, `aud`, `exp`, `iat`, `nonce`, `sub`
+  and the tenant (`app_tenant` or `tenant_id`).
+- Members are matched by `sub` (`Member.FriendlyTeamSubject`), **never** by email. An unknown
+  `sub` creates a member without a usable password (`MemberProvisioner.allow_provisioning`,
+  default on); if the email already belongs to another member the sign-in is refused.
+  Roles, groups and passwords are never taken from the provider.
+- Failures are logged (`error_log`) and shown as one generic message; there is no fallback
+  to a successful login.
+- `BackURL` only to local pages.
+
+```yaml
+Atwx\FriendlyTeam\Security\MemberProvisioner:
+  allow_provisioning: false   # only members that are already linked may sign in
+Atwx\FriendlyTeam\Control\FriendlyTeamController:
+  remember_login: true        # "keep me signed in"
+```
+
+## Not yet implemented
+
+Logout at FriendlyTeam (RP-initiated), back-channel logout, and giving a signed-in person
+access to the site's tenant (they get a member, but are not added to the tenant). The FriendlyTeam `sid` is stored in the session
+(`FriendlyTeamController::SESSION_SID_KEY`) for the logout work.
+
+## Tests
+
+The tests need a Silverstripe project (they use its framework and test database):
+
+```sh
+vendor/bin/phpunit vendor/atwx/friendlyteam-helper/tests/php
 ```

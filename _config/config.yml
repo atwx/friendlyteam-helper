@@ -1,1 +1,38 @@
-# see https://docs.silverstripe.org/en/developer_guides/configuration/configuration/
+---
+Name: friendlyteam-helper-cache
+---
+SilverStripe\Core\Injector\Injector:
+  Psr\SimpleCache\CacheInterface.FriendlyTeam:
+    factory: SilverStripe\Core\Cache\CacheFactory
+    constructor:
+      namespace: 'friendlyteam'
+---
+Name: friendlyteam-helper
+---
+SilverStripe\Security\Member:
+  extensions:
+    - Atwx\FriendlyTeam\Extension\MemberExtension
+SilverStripe\Core\Injector\Injector:
+  # Replace with the site's own implementation when it has tenants.
+  Atwx\FriendlyTeam\Tenancy\AppTenants:
+    class: Atwx\FriendlyTeam\Tenancy\NoAppTenants
+SilverStripe\Control\Director:
+  rules:
+    'friendlyteam//$Action': 'Atwx\FriendlyTeam\Control\FriendlyTeamController'
+---
+Name: friendlyteam-helper-login
+After:
+  - '#coresecurity'
+  - '#atwx-shared-login-oauth-default'
+Only:
+  envvarset:
+    - FRIENDLYMEMBERS_ISSUER
+    - FRIENDLYMEMBERS_CLIENT_ID
+    - FRIENDLYMEMBERS_CLIENT_SECRET
+---
+# "Sign in with FriendlyTeam" next to the existing login options, only when configured.
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Security\Security:
+    properties:
+      Authenticators:
+        friendlyteam: '%$Atwx\FriendlyTeam\Security\FriendlyTeamAuthenticator'
