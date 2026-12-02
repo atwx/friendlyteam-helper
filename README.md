@@ -68,6 +68,9 @@ one remains, and keep an emergency way in (a local admin) before you rely on it.
 
 ## Behaviour
 
+- The session cookie of the site must be `SameSite=Lax` (`SilverStripe\Control\Session.cookie_samesite`; the
+  framework default is `Strict`): FriendlyTeam sends people back to the callback in a redirect from another
+  site, and a `Strict` cookie is not sent then, so `state` and `nonce` would be gone.
 - Authorization Code with PKCE (`S256`), one-time `state` and `nonce` in the session
   (valid 10 minutes), `RS256` ID tokens only, checked against the provider's JWKS (cached,
   one refresh on an unknown `kid`) for signature, `iss`, `aud`, `exp`, `iat`, `nonce`, `sub`
