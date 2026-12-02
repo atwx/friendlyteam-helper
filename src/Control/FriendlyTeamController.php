@@ -96,6 +96,8 @@ class FriendlyTeamController extends Controller
                 (string) ($pending['app_tenant'] ?? '')
             );
             $member = MemberProvisioner::singleton()->memberFor($claims);
+            // The site may act on what FriendlyTeam says, e.g. give a new person their place in a tenant.
+            $member->extend('onFriendlyTeamSignIn', $claims);
         } catch (Throwable $exception) {
             return $this->fail($request, $exception->getMessage());
         }

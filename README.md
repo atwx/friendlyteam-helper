@@ -59,6 +59,14 @@ itself (short-lived, single-use, for this client only), which the helper checks 
 JWKS, so there is no second secret. Every site tenant belongs to exactly one FriendlyTeam tenant;
 a FriendlyTeam tenant can have several.
 
+## Reacting to a sign-in
+
+After a sign-in the member gets `onFriendlyTeamSignIn(array $claims)` (an extension hook of `Member`), with the
+verified ID token claims: `sub`, `email`, `app_tenant` (the site's tenant key, when the sign-in named one),
+`app_tenants` (the site's tenants assigned to the FriendlyTeam tenant, when it did not), `tenant_id`,
+`tenant_name` and `tenant_role` (the person's role in the FriendlyTeam tenant, e.g. `owner` or `viewer`). A site
+can use it to give people their place in its own tenant, so that they do not arrive without access.
+
 ## Add or replace
 
 *Add* is the default: a "Sign in with FriendlyTeam" button on the Silverstripe login page.
