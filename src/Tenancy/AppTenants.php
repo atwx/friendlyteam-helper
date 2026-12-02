@@ -16,7 +16,7 @@ interface AppTenants
 {
     /**
      * Key of the site's tenant this sign-in is for (e.g. its slug), or null for a
-     * site without tenants of its own (then FRIENDLYMEMBERS_TENANT_ID is used).
+     * site without tenants of its own (then FRIENDLYTEAM_TENANT_ID is used).
      */
     public function currentKey(): ?string;
 

@@ -36,7 +36,7 @@ class Http
             $headers[] = 'Content-Type: application/x-www-form-urlencoded';
         }
         if ($basicAuth !== null) {
-            // friendlymembers decodes the header as plain "id:secret" (no form-urlencoding).
+            // friendlyteam decodes the header as plain "id:secret" (no form-urlencoding).
             $headers[] = 'Authorization: Basic ' . base64_encode($basicAuth[0] . ':' . $basicAuth[1]);
         }
         if ($bearer !== null) {

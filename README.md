@@ -1,7 +1,7 @@
 # friendlyteam-helper
 
 "Sign in with FriendlyTeam" for Silverstripe 6 sites. An OpenID Connect client for
-FriendlyTeam (friendlymembers) that either adds a login option next to the existing
+FriendlyTeam (friendlyteam) that either adds a login option next to the existing
 ones (email and password, Silvergate, Google, …) or replaces the login.
 
 It only talks to the provider's public OIDC endpoints (discovery, authorize, token,
@@ -23,13 +23,13 @@ Register the site in FriendlyTeam as a client (redirect URI
 `https://<site>/friendlyteam/callback`, App-URL = the site's address), grant the people access, then set:
 
 ```dotenv
-FRIENDLYMEMBERS_ISSUER="https://friendlyteam.atw.cx"
-FRIENDLYMEMBERS_CLIENT_ID="my-site"
-FRIENDLYMEMBERS_CLIENT_SECRET="…"
+FRIENDLYTEAM_ISSUER="https://friendlyteam.atw.cx"
+FRIENDLYTEAM_CLIENT_ID="my-site"
+FRIENDLYTEAM_CLIENT_SECRET="…"
 # optional
-FRIENDLYMEMBERS_REDIRECT_URI="https://my-site.example/friendlyteam/callback"   # default: <site>/friendlyteam/callback
-FRIENDLYMEMBERS_SCOPES="openid profile email"
-FRIENDLYMEMBERS_TENANT_ID="1"   # only for a site without tenants of its own
+FRIENDLYTEAM_REDIRECT_URI="https://my-site.example/friendlyteam/callback"   # default: <site>/friendlyteam/callback
+FRIENDLYTEAM_SCOPES="openid profile email"
+FRIENDLYTEAM_TENANT_ID="1"   # only for a site without tenants of its own
 ```
 
 Without the three required variables the option is not offered at all. The issuer must be
@@ -39,7 +39,7 @@ HTTPS (plain HTTP only for `localhost` / `*.ddev.site`).
 
 FriendlyTeam checks every sign-in for a FriendlyTeam tenant. Two ways to name it:
 
-- **Site without tenants:** set `FRIENDLYMEMBERS_TENANT_ID` (the numeric ID of the FriendlyTeam tenant).
+- **Site without tenants:** set `FRIENDLYTEAM_TENANT_ID` (the numeric ID of the FriendlyTeam tenant).
 - **Site with tenants of its own** (e.g. one organisation per subdomain): implement
   `Atwx\FriendlyTeam\Tenancy\AppTenants` and register it.
   `currentKey()` returns the key of the site's tenant for this sign-in, `tenants()` lists all of them.

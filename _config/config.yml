@@ -26,9 +26,9 @@ After:
   - '#atwx-shared-login-oauth-default'
 Only:
   envvarset:
-    - FRIENDLYMEMBERS_ISSUER
-    - FRIENDLYMEMBERS_CLIENT_ID
-    - FRIENDLYMEMBERS_CLIENT_SECRET
+    - FRIENDLYTEAM_ISSUER
+    - FRIENDLYTEAM_CLIENT_ID
+    - FRIENDLYTEAM_CLIENT_SECRET
 ---
 # "Sign in with FriendlyTeam" next to the existing login options, only when configured.
 SilverStripe\Core\Injector\Injector:

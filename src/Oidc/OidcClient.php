@@ -42,7 +42,7 @@ class OidcClient
         } elseif ($this->settings->tenantID !== null) {
             $tenant = ['tenant_id' => $this->settings->tenantID];
         } else {
-            throw new OidcException('No tenant: set FRIENDLYMEMBERS_TENANT_ID or register AppTenants.');
+            throw new OidcException('No tenant: set FRIENDLYTEAM_TENANT_ID or register AppTenants.');
         }
         $state = Base64Url::encode(random_bytes(32));
         $nonce = Base64Url::encode(random_bytes(32));

@@ -27,11 +27,11 @@ class LoginFlowTest extends SapphireTest
     protected function setUp(): void
     {
         parent::setUp();
-        Environment::setEnv('FRIENDLYMEMBERS_ISSUER', 'https://team.example.org');
-        Environment::setEnv('FRIENDLYMEMBERS_CLIENT_ID', 'friendlyplay');
-        Environment::setEnv('FRIENDLYMEMBERS_CLIENT_SECRET', 'secret');
-        Environment::setEnv('FRIENDLYMEMBERS_TENANT_ID', '7');
-        Environment::setEnv('FRIENDLYMEMBERS_REDIRECT_URI', 'https://play.example.org/friendlyteam/callback');
+        Environment::setEnv('FRIENDLYTEAM_ISSUER', 'https://team.example.org');
+        Environment::setEnv('FRIENDLYTEAM_CLIENT_ID', 'friendlyplay');
+        Environment::setEnv('FRIENDLYTEAM_CLIENT_SECRET', 'secret');
+        Environment::setEnv('FRIENDLYTEAM_TENANT_ID', '7');
+        Environment::setEnv('FRIENDLYTEAM_REDIRECT_URI', 'https://play.example.org/friendlyteam/callback');
         MemberProvisioner::config()->set('allow_provisioning', true);
         Injector::inst()->registerService(new NoAppTenants(), AppTenants::class);
     }
@@ -39,7 +39,7 @@ class LoginFlowTest extends SapphireTest
     public function testSettingsNeedAllValuesAndAnIntegerTenant(): void
     {
         $this->assertSame(7, Settings::fromEnvironment()->tenantID);
-        Environment::setEnv('FRIENDLYMEMBERS_TENANT_ID', 'abc');
+        Environment::setEnv('FRIENDLYTEAM_TENANT_ID', 'abc');
         $this->assertNull(Settings::fromEnvironment());
     }
 
