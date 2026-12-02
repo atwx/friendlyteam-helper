@@ -51,7 +51,7 @@ SilverStripe\Core\Injector\Injector:
 ```
 
 The sign-in then carries `app_tenant=<key>`; FriendlyTeam finds the tenant it is assigned to. Platform
-administrators assign them in FriendlyTeam (*Mandanten → FriendlyApp-Mandanten*); the list there
+administrators assign them in FriendlyTeam (*FriendlyApps → the app → Mandanten der App*); the list there
 is fetched live from the site at `/friendlyteam/tenants`. FriendlyTeam asks with a token it signs
 itself (short-lived, single-use, for this client only), which the helper checks against FriendlyTeam's
 JWKS, so there is no second secret. Every site tenant belongs to exactly one FriendlyTeam tenant;
