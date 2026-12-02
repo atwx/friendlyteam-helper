@@ -42,7 +42,9 @@ class OidcClient
         } elseif ($this->settings->tenantID !== null) {
             $tenant = ['tenant_id' => $this->settings->tenantID];
         } else {
-            throw new OidcException('No tenant: set FRIENDLYTEAM_TENANT_ID or register AppTenants.');
+            // The site names no tenant (e.g. its general login page): FriendlyTeam takes the first of the
+            // person's tenants that gives them access to this app.
+            $tenant = [];
         }
         $state = Base64Url::encode(random_bytes(32));
         $nonce = Base64Url::encode(random_bytes(32));
@@ -92,7 +94,7 @@ class OidcClient
             if (!hash_equals($appTenantKey, (string) ($claims['app_tenant'] ?? ''))) {
                 throw new OidcException('ID token belongs to another tenant.');
             }
-        } elseif ($this->settings->tenantID === null || $this->settings->tenantID !== (int) ($claims['tenant_id'] ?? 0)) {
+        } elseif ($this->settings->tenantID !== null && $this->settings->tenantID !== (int) ($claims['tenant_id'] ?? 0)) {
             throw new OidcException('ID token belongs to another tenant.');
         }
         return $claims;

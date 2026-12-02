@@ -91,10 +91,18 @@ class OidcClientTest extends TestCase
         $this->assertArrayNotHasKey('app_tenant', $q);
     }
 
-    public function testAuthorizationNeedsSomeTenant(): void
+    public function testAuthorizationWithoutAnyTenantLeavesItToFriendlyTeam(): void
     {
-        $this->expectException(OidcException::class);
-        $this->client(null)->authorization();
+        parse_str((string) parse_url($this->client(null)->authorization()['url'], PHP_URL_QUERY), $q);
+        $this->assertArrayNotHasKey('tenant_id', $q);
+        $this->assertArrayNotHasKey('app_tenant', $q);
+        $this->assertSame('friendlyplay', $q['client_id']);
+    }
+
+    public function testCodeExchangeWithoutAnyTenantTakesWhatFriendlyTeamChose(): void
+    {
+        $this->tokenClaims = ['tenant_id' => 12];
+        $this->assertSame('abc', $this->client(null)->claimsForCode('c', 'v', 'n0')['sub']);
     }
 
     public function testCodeExchangeChecksTheAppTenantClaim(): void

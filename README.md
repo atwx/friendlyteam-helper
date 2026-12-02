@@ -37,12 +37,14 @@ HTTPS (plain HTTP only for `localhost` / `*.ddev.site`).
 
 ## Tenants
 
-FriendlyTeam checks every sign-in for a FriendlyTeam tenant. Two ways to name it:
+FriendlyTeam checks every sign-in against a FriendlyTeam tenant. Ways to name it:
 
 - **Site without tenants:** set `FRIENDLYTEAM_TENANT_ID` (the numeric ID of the FriendlyTeam tenant).
 - **Site with tenants of its own** (e.g. one organisation per subdomain): implement
   `Atwx\FriendlyTeam\Tenancy\AppTenants` and register it.
   `currentKey()` returns the key of the site's tenant for this sign-in, `tenants()` lists all of them.
+  Return `null` from `currentKey()` where the site has no tenant yet (its general login page): then
+  FriendlyTeam takes the first of the person's tenants that gives them access to the app.
 
 ```yaml
 SilverStripe\Core\Injector\Injector:
